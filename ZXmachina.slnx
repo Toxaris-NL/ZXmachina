@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ZXmachina.Formats/ZXmachina.Formats.csproj" />
+    <Project Path="src/ZXmachina.Core/ZXmachina.Core.csproj" />
+    <Project Path="src/ZXmachina.Text/ZXmachina.Text.csproj" />
+    <Project Path="src/ZXmachina.Control/ZXmachina.Control.csproj" />
+    <Project Path="src/ZXmachina.Cli/ZXmachina.Cli.csproj" />
+    <Project Path="src/ZXmachina.App/ZXmachina.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ZXmachina.Tests/ZXmachina.Tests.csproj" />
+  </Folder>
+</Solution>

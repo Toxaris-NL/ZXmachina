@@ -1,0 +1,27 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.idea/
+.vscode/
+TestResults/
+*.nupkg
+publish/
+
+# Downloaded test data and tools (see scripts/fetch-testdata.*)
+/testdata/singlesteptests/
+/testdata/z80test/
+/testdata/fuse/
+/testdata/zex/*
+!/testdata/zex/.gitkeep
+/tools/z88dk/
+/testdata/output/
+/docs/reference/external/
+/files.zip
+
+# ROMs: the original Sinclair ROM is NOT committed. See roms/README.md
+/roms/*
+!/roms/README.md
+!/testdata/README.md

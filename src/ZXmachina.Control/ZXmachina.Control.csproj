@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <RootNamespace>ZXmachina.Control</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ZXmachina.Core\ZXmachina.Core.csproj" />
+    <ProjectReference Include="..\ZXmachina.Formats\ZXmachina.Formats.csproj" />
+    <ProjectReference Include="..\ZXmachina.Text\ZXmachina.Text.csproj" />
+  </ItemGroup>
+
+</Project>

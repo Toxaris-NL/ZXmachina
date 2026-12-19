@@ -1,0 +1,14 @@
+# Used by Microsoft.CodeAnalysis.BannedApiAnalyzers (added to ZXmachina.Core in milestone M0).
+# The core is deterministic and free of I/O, threads and wall-clock time (AGENTS.md rule 1).
+N:System.IO;No file or stream I/O in the core
+N:System.Net;No networking in the core
+N:System.Threading.Tasks;No tasks in the core
+T:System.Threading.Thread;No threads in the core
+T:System.Random;Core is deterministic; no randomness
+T:System.Diagnostics.Stopwatch;No wall-clock time in the core
+P:System.DateTime.Now;No wall-clock time in the core
+P:System.DateTime.UtcNow;No wall-clock time in the core
+P:System.DateTimeOffset.Now;No wall-clock time in the core
+P:System.DateTimeOffset.UtcNow;No wall-clock time in the core
+T:System.Console;No console output in the core
+M:System.Threading.Thread.Sleep(System.Int32);No sleeping in the core
