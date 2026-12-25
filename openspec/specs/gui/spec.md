@@ -39,3 +39,37 @@ GUI interaction SHALL not block the emulation, and emulation SHALL not block the
 #### Scenario: Slow UI frame
 - **WHEN** a UI frame takes 100 ms
 - **THEN** emulation timing is unaffected
+
+### Requirement: Splash screen
+The GUI SHALL show a splash window with an animated GIF while the configuration, ROMs and machine are loaded, then open the main window. The GIF SHALL be chosen at random from the
+built-in set (GIF files included as app resources from `src/ZXmachina.App/assets/splash/`) combined with an optional user set (a `splash/` folder in the user config folder).
+Only the chosen GIF SHALL be decoded. The splash SHALL be controlled by the `[ui]` settings `splash` (`random`, `off`, or a specific file name) and `splash_min_ms`.
+Splash code lives only in the App project; the core and the CLI/headless modes SHALL NOT depend on it.
+
+#### Scenario: Random choice
+- **WHEN** the app starts with `splash = "random"` and several GIFs are available
+- **THEN** one GIF is chosen at random from the combined built-in and user sets and plays in a borderless, centred window
+
+#### Scenario: No immediate repeat
+- **WHEN** more than one GIF is available and the previous run showed GIF A
+- **THEN** the chosen GIF is not A (the last-shown file name is stored in a small state file in the user config folder)
+
+#### Scenario: Minimum display time and skipping
+- **WHEN** the splash is shown and loading finishes in less than `splash_min_ms` (default 1500)
+- **THEN** the splash stays until `splash_min_ms` has elapsed, and a key press or click closes it earlier
+
+#### Scenario: Bad GIF
+- **WHEN** the chosen file is corrupt, unreadable, or exceeds the size or frame limits
+- **THEN** another available GIF is tried, and if none can be shown the splash is skipped and the app starts normally
+
+#### Scenario: Pinned or disabled
+- **WHEN** `splash = "off"`, or `splash` names a specific available file
+- **THEN** no splash is shown, or that file is always used
+
+#### Scenario: Decode limits
+- **WHEN** a GIF is decoded for the splash
+- **THEN** decoding is capped (a few MB of file size and a couple of hundred frames) so startup cannot stall
+
+#### Scenario: Frame timing
+- **WHEN** the GIF plays
+- **THEN** frames change according to the GIF's own frame delays (with a sane minimum delay) on a UI timer

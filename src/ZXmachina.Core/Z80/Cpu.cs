@@ -12,6 +12,7 @@ public sealed partial class Cpu<TBus> where TBus : struct, IBus
     private bool _intLine;
     private bool _nmiPending;
     private bool _eiSetThisStep;
+    private bool _qModified;
 
     /// <summary>Complete architectural and hidden register state.</summary>
     public Regs Regs;
@@ -47,6 +48,7 @@ public sealed partial class Cpu<TBus> where TBus : struct, IBus
     public void Step()
     {
         _eiSetThisStep = false;
+        _qModified = false;
 
         if (_nmiPending)
         {
@@ -72,8 +74,12 @@ public sealed partial class Cpu<TBus> where TBus : struct, IBus
         }
 
         byte op = FetchM1(Regs.PC++);
-        Regs.Q = 0;
         ExecuteUnprefixed(op);
+
+        if (!_qModified)
+        {
+            Regs.Q = 0;
+        }
 
         if (_eiSetThisStep)
         {
@@ -695,6 +701,7 @@ public sealed partial class Cpu<TBus> where TBus : struct, IBus
     {
         F = value;
         Regs.Q = value;
+        _qModified = true;
     }
 
     // --- Register accessors ---

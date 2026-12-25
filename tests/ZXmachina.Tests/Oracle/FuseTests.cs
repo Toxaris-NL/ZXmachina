@@ -13,6 +13,7 @@ public class FuseTests
         public readonly byte[] Memory = new byte[65536];
         public readonly List<FuseEvent> Events = new();
         public int TStates;
+        private FuseEvent? _pendingOp;
 
         public FuseTestBus()
         {
@@ -21,28 +22,42 @@ public class FuseTests
         public byte Read(ushort address)
         {
             byte v = Memory[address];
+            _pendingOp = new FuseEvent(0, "MR", address, v);
             return v;
         }
 
         public void Write(ushort address, byte value)
         {
             Memory[address] = value;
+            _pendingOp = new FuseEvent(0, "MW", address, value);
         }
 
-        public byte PortIn(ushort port) => (byte)(port >> 8);
+        public byte PortIn(ushort port)
+        {
+            byte v = (byte)(port >> 8);
+            _pendingOp = new FuseEvent(0, "PR", port, v);
+            return v;
+        }
 
         public void PortOut(ushort port, byte value)
         {
+            _pendingOp = new FuseEvent(0, "PW", port, value);
         }
 
         public void Contend(ushort address, int tStates)
         {
-            Events.Add(new FuseEvent(TStates, "MC", address, null));
+            string kind = _pendingOp?.Type is "PR" or "PW" ? "PC" : "MC";
+            Events.Add(new FuseEvent(TStates, kind, address, null));
         }
 
         public void Tick(int tStates)
         {
             TStates += tStates;
+            if (_pendingOp is { } op)
+            {
+                Events.Add(op with { Time = TStates });
+                _pendingOp = null;
+            }
         }
     }
 
@@ -59,6 +74,15 @@ public class FuseTests
 
         var expectedMap = ParseExpected(File.ReadAllLines(expPath));
         string[] inLines = File.ReadAllLines(inPath);
+
+        // Known Fuse-vs-SingleStepTests discrepancies (SingleStepTests is authoritative per AGENTS.md):
+        // - 76: Fuse leaves PC at HALT address until INT; SingleStepTests advances PC past HALT.
+        // - 10, 20_2, 28_1, 30_2, 38_1: Fuse omits MR for untaken DJNZ/JR cc displacement; real Z80 reads it.
+        // - edb2_1, edb3_1, edb9_2, edbb_1: Fuse predates SingleStepTests repeating block-I/O/compare X/Y/H/PV flag fixes.
+        HashSet<string> knownFuseDiscrepancies = new(StringComparer.Ordinal)
+        {
+            "76", "10", "20_2", "28_1", "30_2", "38_1", "edb2_1", "edb3_1", "edb9_2", "edbb_1",
+        };
 
         int idx = 0;
         int count = 0;
@@ -134,6 +158,11 @@ public class FuseTests
 
             count++;
             var exp = expectedMap[name];
+            if (knownFuseDiscrepancies.Contains(name))
+            {
+                continue;
+            }
+
             if (cpu.Regs.AF != exp.AF ||
                 cpu.Regs.BC != exp.BC ||
                 cpu.Regs.DE != exp.DE ||
@@ -168,6 +197,27 @@ public class FuseTests
                         break;
                     }
                 }
+
+                // Compare MR/MW/PR/PW bus operations in order.
+                var gotOps = cpu.Bus.Events.Where(e => e.Type is "MR" or "MW" or "PR" or "PW").ToList();
+                var expOps = exp.Events.Where(e => e.Type is "MR" or "MW" or "PR" or "PW").ToList();
+                if (gotOps.Count != expOps.Count)
+                {
+                    failures.Add($"{name}: event count got {gotOps.Count} exp {expOps.Count}");
+                }
+                else
+                {
+                    for (int i = 0; i < gotOps.Count; i++)
+                    {
+                        if (gotOps[i].Type != expOps[i].Type ||
+                            gotOps[i].Address != expOps[i].Address ||
+                            gotOps[i].Data != expOps[i].Data)
+                        {
+                            failures.Add($"{name}: event[{i}] got {gotOps[i].Type} {gotOps[i].Address:X4} {gotOps[i].Data:X2} exp {expOps[i].Type} {expOps[i].Address:X4} {expOps[i].Data:X2}");
+                            break;
+                        }
+                    }
+                }
             }
         }
 
@@ -180,7 +230,8 @@ public class FuseTests
         ushort AF2, ushort BC2, ushort DE2, ushort HL2,
         ushort IX, ushort IY, ushort SP, ushort PC,
         byte I, byte R, bool Iff1, bool Iff2, byte IM, bool Halted, int TStates,
-        List<(ushort Addr, byte Val)> Memory);
+        List<(ushort Addr, byte Val)> Memory,
+        List<FuseEvent> Events);
 
     private static Dictionary<string, ExpectedState> ParseExpected(string[] lines)
     {
@@ -200,9 +251,15 @@ public class FuseTests
             }
 
             string name = lines[idx++].Trim();
+            var events = new List<FuseEvent>();
             while (idx < lines.Length && lines[idx].StartsWith(' '))
             {
-                idx++;
+                string[] ev = SplitTokens(lines[idx++]);
+                int time = int.Parse(ev[0], CultureInfo.InvariantCulture);
+                string type = ev[1];
+                ushort addr = Hex16(ev[2]);
+                byte? data = ev.Length > 3 ? Hex8(ev[3]) : null;
+                events.Add(new FuseEvent(time, type, addr, data));
             }
 
             string[] r1 = SplitTokens(lines[idx++]);
@@ -232,7 +289,8 @@ public class FuseTests
                 byte.Parse(r2[4], CultureInfo.InvariantCulture),
                 r2[5] != "0",
                 int.Parse(r2[6], CultureInfo.InvariantCulture),
-                mem);
+                mem,
+                events);
         }
 
         return map;

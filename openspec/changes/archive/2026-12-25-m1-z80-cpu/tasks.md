@@ -3,7 +3,7 @@
 ## 1. Decode Tables, ALU, CPU Skeleton, and Unprefixed Opcodes
 
 - [x] 1.1 Implement `src/ZXmachina.Core/Z80/Decode.cs` with `x`/`y`/`z`/`p`/`q` bit-field helpers and shared lookup tables (`r`, `rp`, `rp2`, `cc`, `alu`, `rot`, `im`) and verify with unit tests for bit-field extraction and register/condition decoding
-- [ ] 1.2 Implement `src/ZXmachina.Core/Z80/Alu.cs` with pure byte-level ALU operations (`ADD`, `ADC`, `SUB`, `SBC`, `AND`, `XOR`, `OR`, `CP`, `INC`, `DEC`, `DAA`, `CPL`, `NEG`, `RLC`/`RRC`/`RL`/`RR`/`SLA`/`SRA`/`SLL`/`SRL`) and `SZXY`/`Parity` tables, verified by unit tests covering carry, half-carry, overflow, and `X`/`Y` flags
+- [x] 1.2 Implement `src/ZXmachina.Core/Z80/Alu.cs` with pure byte-level ALU operations (`ADD`, `ADC`, `SUB`, `SBC`, `AND`, `XOR`, `OR`, `CP`, `INC`, `DEC`, `DAA`, `CPL`, `NEG`, `RLC`/`RRC`/`RL`/`RR`/`SLA`/`SRA`/`SLL`/`SRL`) and `SZXY`/`Parity` tables, verified by unit tests covering carry, half-carry, overflow, and `X`/`Y` flags
 - [x] 1.3 Implement `src/ZXmachina.Core/Z80/Cpu.cs` (`Cpu<TBus> where TBus : struct, IBus`) with `Reset()`, `Step()`, `IBus` M-cycle helpers (`Contend`, `Read`, `Write`, `PortIn`, `PortOut`, `Tick`), `R` register M1 increment (preserving bit 7), `WZ`, `Q`, and all unprefixed (`x=0..3`) opcodes; verify with unit tests on `FlatBus` and `dotnet build -warnaserror`
 
 ## 2. Prefixed Opcodes (`CB`, `ED`, `DD`/`FD`, `DDCB`/`FDCB`)
@@ -22,10 +22,10 @@
 
 ## 5. Oracle Test Harnesses and M1 Acceptance Verification
 
-- [ ] 5.1 Implement `SingleStepTests` (`testdata/singlesteptests/v1/*.json`) runner (`[Trait("Category", "Oracle")]`) checking final registers, RAM, and per-cycle bus activity (respecting exclusions in `docs/TESTING.md`); run `dotnet test -c Release --filter "Category=Oracle"` (or targeted filter) and verify all `v1/*.json` suites pass
-- [ ] 5.2 Implement CP/M harness (`FlatBus`, BDOS `C=2`/`C=9` trap at `0x0005`, warm boot at `0x0000`) for `zexdoc.com` and `zexall.com` (`[Trait("Category", "Oracle")]`) and verify both complete with all tests `OK`
-- [ ] 5.3 Implement `Fuse` (`testdata/fuse/tests.in`, `tests.expected`) runner (`[Trait("Category", "Oracle")]`) checking final registers, memory, events, and T-states, and verify all Fuse tests pass
-- [ ] 5.4 Run `dotnet format --verify-no-changes`, `dotnet build -warnaserror`, `dotnet test --filter "Category!=Oracle"`, and `dotnet test -c Release --filter "Category=Oracle"`, update `docs/reference/z80.md` for any resolved "verify" items, and tick M1 `[x]` in `docs/BUILD_ORDER.md`
+- [x] 5.1 Implement `SingleStepTests` (`testdata/singlesteptests/v1/*.json`) runner (`[Trait("Category", "Oracle")]`) checking final registers, RAM, and per-cycle bus activity (respecting exclusions in `docs/TESTING.md`); run `dotnet test -c Release --filter "Category=Oracle"` (or targeted filter) and verify all `v1/*.json` suites pass
+- [x] 5.2 Implement CP/M harness (`FlatBus`, BDOS `C=2`/`C=9` trap at `0x0005`, warm boot at `0x0000`) for `zexdoc.com` and `zexall.com` (`[Trait("Category", "Oracle")]`) and verify both complete with all tests `OK`
+- [x] 5.3 Implement `Fuse` (`testdata/fuse/tests.in`, `tests.expected`) runner (`[Trait("Category", "Oracle")]`) checking final registers, memory, events, and T-states, and verify all Fuse tests pass
+- [x] 5.4 Run `dotnet format --verify-no-changes`, `dotnet build -warnaserror`, `dotnet test --filter "Category!=Oracle"`, and `dotnet test -c Release --filter "Category=Oracle"`, update `docs/reference/z80.md` for any resolved "verify" items, and tick M1 `[x]` in `docs/BUILD_ORDER.md`
 
 ## Workflow follow-up
 

@@ -211,6 +211,7 @@ public sealed partial class Cpu<TBus> where TBus : struct, IBus
                         InternalTick(Regs.DE, 5);
                         Regs.PC -= 2;
                         Regs.WZ = (ushort)(Regs.PC + 1);
+                        f = (byte)((f & ~(Flags.X | Flags.Y)) | ((byte)(Regs.PC >> 8) & (Flags.X | Flags.Y)));
                     }
 
                     SetF(f);
@@ -237,6 +238,7 @@ public sealed partial class Cpu<TBus> where TBus : struct, IBus
                         InternalTick(Regs.HL, 5);
                         Regs.PC -= 2;
                         Regs.WZ = (ushort)(Regs.PC + 1);
+                        f = (byte)((f & ~(Flags.X | Flags.Y)) | ((byte)(Regs.PC >> 8) & (Flags.X | Flags.Y)));
                     }
                     else
                     {
@@ -266,6 +268,8 @@ public sealed partial class Cpu<TBus> where TBus : struct, IBus
                     {
                         InternalTick(Regs.HL, 5);
                         Regs.PC -= 2;
+                        Regs.WZ = (ushort)(Regs.PC + 1);
+                        f = AdjustBlockIoRepeatFlags(f, b, val);
                     }
 
                     SetF(f);
@@ -291,6 +295,8 @@ public sealed partial class Cpu<TBus> where TBus : struct, IBus
                     {
                         InternalTick(Regs.HL, 5);
                         Regs.PC -= 2;
+                        Regs.WZ = (ushort)(Regs.PC + 1);
+                        f = AdjustBlockIoRepeatFlags(f, b, val);
                     }
 
                     SetF(f);
@@ -299,8 +305,35 @@ public sealed partial class Cpu<TBus> where TBus : struct, IBus
         }
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private byte AdjustBlockIoRepeatFlags(byte f, byte b, byte val)
+    {
+        f = (byte)((f & ~(Flags.X | Flags.Y | Flags.H)) | ((byte)(Regs.PC >> 8) & (Flags.X | Flags.Y)));
+        if ((f & Flags.C) != 0)
+        {
+            bool neg = (val & 0x80) != 0;
+            if ((neg && (b & 0x0F) == 0) || (!neg && (b & 0x0F) == 0x0F))
+            {
+                f |= Flags.H;
+            }
+
+            byte bAdj = neg ? (byte)(b - 1) : (byte)(b + 1);
+            if ((Alu.Szxyp((byte)(bAdj & 7)) & Flags.PV) == 0)
+            {
+                f ^= Flags.PV;
+            }
+        }
+        else if ((Alu.Szxyp((byte)(b & 7)) & Flags.PV) == 0)
+        {
+            f ^= Flags.PV;
+        }
+
+        return f;
+    }
+
     partial void ExecuteIndexPrefix(bool isIy)
     {
+        Regs.Q = 0;
         byte op;
         while (true)
         {
@@ -308,12 +341,14 @@ public sealed partial class Cpu<TBus> where TBus : struct, IBus
             if (op == 0xDD)
             {
                 isIy = false;
+                Regs.Q = 0;
                 continue;
             }
 
             if (op == 0xFD)
             {
                 isIy = true;
+                Regs.Q = 0;
                 continue;
             }
 

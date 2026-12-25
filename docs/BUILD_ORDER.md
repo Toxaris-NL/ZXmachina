@@ -17,7 +17,7 @@ Legend: **Specs** = spec files to read first. **Done when** = acceptance tests.
 - **Done when:** `dotnet build -warnaserror` and `dotnet test --filter "Category!=Oracle"` pass on Windows and Linux; the banned-API check works;
   `scripts/fetch-testdata` downloads the oracles; ROMs and zex files are in place.
 
-## M1. Z80 CPU and disassembler  [ ]
+## M1. Z80 CPU and disassembler  [x]
 
 Specs: `cpu`, `bus-timing`.  Reference: `docs/reference/z80.md`.
 

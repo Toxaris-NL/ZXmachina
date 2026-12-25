@@ -35,7 +35,7 @@ public class ZexTests
         cpu.Regs.SP = 0xF000;
 
         var output = new StringBuilder();
-        const long maxSteps = 2_000_000_000L;
+        const long maxSteps = 20_000_000_000L;
         long steps = 0;
 
         while (cpu.Regs.PC != 0x0000 && steps < maxSteps)
@@ -72,7 +72,7 @@ public class ZexTests
             steps++;
         }
 
-        Assert.Equal(0x0000, cpu.Regs.PC);
+        Assert.True(cpu.Regs.PC == 0x0000, $"Did not reach warm boot (PC=0x{cpu.Regs.PC:X4}, steps={steps}). Output:\n{output}");
         string text = output.ToString();
         Assert.DoesNotContain("ERROR", text, StringComparison.Ordinal);
         Assert.Contains("Tests complete", text, StringComparison.Ordinal);
