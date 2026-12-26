@@ -11,4 +11,8 @@
     <ProjectReference Include="..\ZXmachina.Text\ZXmachina.Text.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Tomlyn" Version="2.11.6" />
+  </ItemGroup>
+
 </Project>

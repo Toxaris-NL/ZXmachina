@@ -24,3 +24,6 @@
 - SkoolKit documentation (snapshot and tape formats, 48K ROM annotations): https://skoolkit.ca
 - z88dk: https://github.com/z88dk/z88dk (z80asm, zcc, appmake, z88dk-ticks, z88dk-dis)
 - OpenSE BASIC: search "OpenSE BASIC ROM" (open-source 48K ROM replacement).
+
+## GUI inspiration
+- https://github.com/deanthecoder/ZXSpeculator for look and feel (style, virtual keyboard, debugger/memory/breakpoints/etc)

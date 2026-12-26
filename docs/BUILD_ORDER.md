@@ -36,7 +36,7 @@ Done when:
 
 Note: build the `Contend` and `Tick` calls into the CPU now even though contention arrives later.
 
-## M2. Machine, memory, ROM, ULA, headless PNG  [ ]
+## M2. Machine, memory, ROM, ULA, headless PNG  [x]
 
 Specs: `memory-map`, `ula-video`, `bus-timing`.  Reference: `docs/reference/spectrum48k.md`.
 
